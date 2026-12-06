@@ -17,7 +17,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-RUN groupadd --gid 1001 appgroup && \
+#RUN groupadd --gid 1001 appgroup && \
+    #useradd --uid 1001 --gid appgroup --shell /bin/false --create-home appuser
+
+RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
+    rm -rf /var/lib/apt/lists/* && \
+    groupadd --gid 1001 appgroup && \
     useradd --uid 1001 --gid appgroup --shell /bin/false --create-home appuser
 
 COPY --from=builder /opt/venv /opt/venv
