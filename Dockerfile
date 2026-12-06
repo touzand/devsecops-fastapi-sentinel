@@ -2,12 +2,12 @@
 FROM python:3.11.9-slim AS builder
 
 WORKDIR /app
-RUN python -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
+RUN python -m venv /opt/venv && \
+    /opt/venv/bin/pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" "wheel>=0.46.2"
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip setuptools>=78.1.1 wheel>=0.46.2 && \
-    pip install --no-cache-dir -r requirements.txt
+RUN /opt/venv/bin/pip install --no-cache-dir -r requirements.txt && \
+    /opt/venv/bin/pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
 
 # ETAPA 2: Runtime
 FROM python:3.11.9-slim
@@ -18,13 +18,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-#RUN groupadd --gid 1001 appgroup && \
-    #useradd --uid 1001 --gid appgroup --shell /bin/false --create-home appuser
-
 RUN apt-get update && \
     apt-get upgrade -y --no-install-recommends && \
     rm -rf /var/lib/apt/lists/* && \
-    pip install --no-cache-dir --upgrade pip setuptools>=78.1.1 wheel>=0.46.2 && \
     groupadd --gid 1001 appgroup && \
     useradd --uid 1001 --gid appgroup --shell /bin/false --create-home appuser
 
