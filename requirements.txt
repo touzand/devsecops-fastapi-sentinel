@@ -1,4 +1,4 @@
 fastapi==0.115.6
-unicorn==0.34.0
+uvicorn==0.34.0
 PyJWT==2.10.1
 pydantic==2.10.4
