@@ -9,6 +9,8 @@ COPY requirements.txt .
 RUN /opt/venv/bin/pip install --no-cache-dir -r requirements.txt && \
     /opt/venv/bin/pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
 
+RUN /opt/venv/bin/pip uninstall -y setuptools wheel
+
 # ETAPA 2: Runtime
 FROM python:3.11.9-slim
 
