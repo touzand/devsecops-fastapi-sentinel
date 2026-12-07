@@ -43,22 +43,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Scan Docker image for CVEs
+      - name: Scan Dockerfile misconfigurations
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: "devsecops-fastapi-sentinel:${{ github.sha }}"
-          format: "table"
+          scan-type: "config"
+          scan-ref: "."
+          severity: "MEDIUM,HIGH,CRITICAL"
           exit-code: "1"
-          ignore-unfixed: true
-          vuln-type: "os,library"
-          severity: "HIGH,CRITICAL"
-
-      - name: Print Trivy JSON details on failure
-        if: failure()
-        run: |
-          trivy image --quiet --format json \
-            --ignore-unfixed --vuln-type os,library --severity HIGH,CRITICAL \
-            devsecops-fastapi-sentinel:${{ github.sha }}
 
   container-image-scan:
     name: 4. Build & Image Vulnerability Scan (Trivy Image)
@@ -80,3 +71,14 @@ jobs:
           ignore-unfixed: true
           vuln-type: "os,library"
           severity: "HIGH,CRITICAL"
+
+      - name: Print Trivy JSON details on failure
+        if: failure()
+        run: |
+          if docker image inspect "devsecops-fastapi-sentinel:${{ github.sha }}" >/dev/null 2>&1; then
+            trivy image --quiet --format json \
+              --ignore-unfixed --vuln-type os,library --severity HIGH,CRITICAL \
+              "devsecops-fastapi-sentinel:${{ github.sha }}"
+          else
+            echo "La imagen devsecops-fastapi-sentinel:${{ github.sha }} no existe en el daemon local de Docker."
+          fi
