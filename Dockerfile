@@ -9,7 +9,8 @@ RUN /opt/venv/bin/pip install --no-cache-dir --upgrade pip && \
     /opt/venv/bin/pip install --no-cache-dir -r requirements.txt && \
     rm -rf /opt/venv/lib/python3.11/site-packages/setuptools* \
            /opt/venv/lib/python3.11/site-packages/wheel* \
-           /opt/venv/bin/wheel
+           /opt/venv/bin/wheel \
+           /opt/venv/bin/easy_install*
 
 # ETAPA 2: Runtime
 FROM python:3.11.9-slim
@@ -22,9 +23,8 @@ WORKDIR /app
 
 RUN apt-get update && \
     apt-get upgrade -y --no-install-recommends && \
-    rm -rf /var/lib/apt/lists/* \
-           /usr/local/lib/python3.11/site-packages/setuptools* \
-           /usr/local/lib/python3.11/site-packages/wheel* && \
+    rm -rf /var/lib/apt/lists/* && \
+    find / -name "*setuptools*" -o -name "*wheel*" 2>/dev/null | xargs -r rm -rf && \
     groupadd --gid 1001 appgroup && \
     useradd --uid 1001 --gid appgroup --shell /bin/false --create-home appuser
 
