@@ -7,7 +7,7 @@ RUN python -m venv /opt/venv
 COPY requirements.txt .
 RUN /opt/venv/bin/pip install --no-cache-dir --upgrade pip && \
     /opt/venv/bin/pip install --no-cache-dir -r requirements.txt && \
-    find /opt/venv -iname "*setuptools*" -o -iname "*wheel*" -exec rm -rf {} + 2>/dev/null || true
+    find /opt/venv \( -iname "*setuptools*" -o -iname "*wheel*" \) -exec rm -rf {} + 2>/dev/null || true
 
 # ETAPA 2: Runtime
 FROM python:3.11.9-slim
@@ -27,7 +27,7 @@ RUN apt-get update && \
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=appuser:appgroup ./app ./app
 
-RUN find /opt/venv /usr/local /usr/lib -iname "*setuptools*" -o -iname "*wheel*" -exec rm -rf {} + 2>/dev/null || true
+RUN find /opt/venv /usr/local /usr/lib \( -iname "*setuptools*" -o -iname "*wheel*" \) -exec rm -rf {} + 2>/dev/null || true
 
 USER appuser
 
