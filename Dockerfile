@@ -7,11 +7,7 @@ RUN python -m venv /opt/venv
 COPY requirements.txt .
 RUN /opt/venv/bin/pip install --no-cache-dir --upgrade pip && \
     /opt/venv/bin/pip install --no-cache-dir -r requirements.txt && \
-    /opt/venv/bin/python -m pip uninstall -y setuptools wheel || true && \
-    rm -rf /opt/venv/lib/python3.11/site-packages/setuptools* \
-           /opt/venv/lib/python3.11/site-packages/wheel* \
-           /opt/venv/bin/wheel \
-           /opt/venv/bin/easy_install*
+    find /opt/venv -iname "*setuptools*" -o -iname "*wheel*" -exec rm -rf {} + 2>/dev/null || true
 
 # ETAPA 2: Runtime
 FROM python:3.11.9-slim
@@ -25,20 +21,13 @@ WORKDIR /app
 RUN apt-get update && \
     apt-get upgrade -y --no-install-recommends && \
     rm -rf /var/lib/apt/lists/* && \
-    rm -rf /usr/local/lib/python3.11/ensurepip/_bundled/*setuptools* \
-           /usr/local/lib/python3.11/ensurepip/_bundled/*wheel* \
-           /usr/local/lib/python3.11/site-packages/setuptools* \
-           /usr/local/lib/python3.11/site-packages/wheel* && \
     groupadd --gid 1001 appgroup && \
     useradd --uid 1001 --gid appgroup --shell /bin/false --create-home appuser
 
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=appuser:appgroup ./app ./app
 
-RUN rm -rf /opt/venv/lib/python3.11/site-packages/setuptools* \
-           /opt/venv/lib/python3.11/site-packages/wheel* \
-           /opt/venv/bin/wheel \
-           /opt/venv/bin/easy_install*
+RUN find /opt/venv /usr/local /usr/lib -iname "*setuptools*" -o -iname "*wheel*" -exec rm -rf {} + 2>/dev/null || true
 
 USER appuser
 
