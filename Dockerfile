@@ -27,6 +27,8 @@ WORKDIR /app
 RUN apt-get update && \
     apt-get upgrade -y --no-install-recommends && \
     rm -rf /var/lib/apt/lists/* /usr/local/lib/python3.11/ensurepip && \
+    rm -rf /usr/local/lib/python3.11/site-packages/setuptools* \
+           /usr/local/lib/python3.11/site-packages/wheel* && \
     groupadd --gid 1001 appgroup && \
     useradd --uid 1001 --gid appgroup --shell /bin/false --create-home appuser
 
@@ -36,6 +38,8 @@ COPY --chown=appuser:appgroup ./app ./app
 RUN rm -rf /opt/venv/lib/python3.11/site-packages/pip* \
            /opt/venv/lib/python3.11/site-packages/setuptools* \
            /opt/venv/lib/python3.11/site-packages/wheel* \
+           /usr/local/lib/python3.11/site-packages/setuptools* \
+           /usr/local/lib/python3.11/site-packages/wheel* \
            /opt/venv/bin/pip* \
            /opt/venv/bin/wheel \
            /opt/venv/bin/easy_install*
