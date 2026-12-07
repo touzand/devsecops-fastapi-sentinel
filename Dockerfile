@@ -2,14 +2,14 @@
 FROM python:3.11.9-slim AS builder
 
 WORKDIR /app
-RUN python -m venv /opt/venv && \
-    /opt/venv/bin/pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" "wheel>=0.46.2"
+RUN python -m venv /opt/venv
 
 COPY requirements.txt .
-RUN /opt/venv/bin/pip install --no-cache-dir -r requirements.txt && \
-    /opt/venv/bin/pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
-
-RUN /opt/venv/bin/pip uninstall -y setuptools wheel
+RUN /opt/venv/bin/pip install --no-cache-dir --upgrade pip && \
+    /opt/venv/bin/pip install --no-cache-dir -r requirements.txt && \
+    rm -rf /opt/venv/lib/python3.11/site-packages/setuptools* \
+           /opt/venv/lib/python3.11/site-packages/wheel* \
+           /opt/venv/bin/wheel
 
 # ETAPA 2: Runtime
 FROM python:3.11.9-slim
@@ -22,7 +22,9 @@ WORKDIR /app
 
 RUN apt-get update && \
     apt-get upgrade -y --no-install-recommends && \
-    rm -rf /var/lib/apt/lists/* && \
+    rm -rf /var/lib/apt/lists/* \
+           /usr/local/lib/python3.11/site-packages/setuptools* \
+           /usr/local/lib/python3.11/site-packages/wheel* && \
     groupadd --gid 1001 appgroup && \
     useradd --uid 1001 --gid appgroup --shell /bin/false --create-home appuser
 
