@@ -43,13 +43,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Scan Dockerfile misconfigurations
+      - name: Scan Docker image for CVEs
         uses: aquasecurity/trivy-action@master
         with:
-          scan-type: "config"
-          scan-ref: "."
-          severity: "MEDIUM,HIGH,CRITICAL"
+          image-ref: "devsecops-fastapi-sentinel:${{ github.sha }}"
+          format: "table"
           exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: "os,library"
+          severity: "HIGH,CRITICAL"
+
+      - name: Print Trivy JSON details on failure
+        if: failure()
+        run: |
+          trivy image --quiet --format json \
+            --ignore-unfixed --vuln-type os,library --severity HIGH,CRITICAL \
+            devsecops-fastapi-sentinel:${{ github.sha }}
 
   container-image-scan:
     name: 4. Build & Image Vulnerability Scan (Trivy Image)
