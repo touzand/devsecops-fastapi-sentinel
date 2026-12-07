@@ -25,8 +25,8 @@ WORKDIR /app
 RUN apt-get update && \
     apt-get upgrade -y --no-install-recommends && \
     rm -rf /var/lib/apt/lists/* && \
-    rm -rf /usr/local/lib/python3.11/site-packages/setuptools* \
-           /usr/local/lib/python3.11/site-packages/wheel* && \
+    rm -rf /usr/local/lib/python3.11/ensurepip/_bundled/*setuptools* && \
+    find / -iname "*setuptools*" -exec rm -rf {} + 2>/dev/null || true && \
     groupadd --gid 1001 appgroup && \
     useradd --uid 1001 --gid appgroup --shell /bin/false --create-home appuser
 
